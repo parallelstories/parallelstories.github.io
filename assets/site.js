@@ -219,6 +219,22 @@
   // ---- language switch: remember the visitor's own choice (the main address opens in it next time)
   each('a[data-lang-switch]', function (a) { a.addEventListener('click', function () { try { localStorage.setItem('its-lang', a.getAttribute('data-lang-switch')); } catch (e) {} }); });
 
+  // ---- statistics (Umami): what gets clicked, and successful newsletter sign-ups. Page views are counted by
+  //      Umami's own script. Never sends names or e-mail addresses; counts only on the real address.
+  function stat(name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var href = a.getAttribute('href').trim(), text = (a.textContent.trim() || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').slice(0, 60);
+    if (a.hasAttribute('data-lang-switch')) stat('Language switch', { to: a.getAttribute('data-lang-switch') });
+    else if (/^mailto:/i.test(href)) stat('E-mail click');
+    else if (/^https:\/\/(docs\.google\.com\/forms|forms\.gle)/.test(href)) stat('Test sign-up click');
+    else if (/^https?:$/.test(a.protocol) && a.host !== location.host) stat('Outgoing link', { to: a.host.replace(/^www\./, '') + a.pathname, text: text });
+    else if (a.matches('.sqs-block-button-element, .btn, [class*="button"]')) stat('Button click', { button: text });
+  }, true);
+  if (window.IntersectionObserver) each('footer .ft', function (f) {   // read down to the sign-up box (once per page view)
+    var io = new IntersectionObserver(function (x) { if (x[0].isIntersecting) { io.disconnect(); stat('Reached the footer'); } }, { threshold: 0.3 }); io.observe(f);
+  });
+
   // ---- sign-up forms -> Mailchimp (audience "If These Streets Could Talk").
   //      Every form gets a newsletter-language choice (Magyar / English, at least one, preset to the page's
   //      language); each ticked box adds its Mailchimp tag (hun 18983, eng 18547): newsletters go out by tag.
@@ -323,8 +339,11 @@
       jsonp(p, function (r) {
         if (button) button.disabled = false;
         // "already subscribed" counts as done: the address is on the list
-        if (r && (r.result === 'success' || /already subscribed/i.test(r.msg || ''))) { thanks(); return; }
-        msg.textContent = T.fail;
+        if (r && (r.result === 'success' || /already subscribed/i.test(r.msg || ''))) {
+          stat('Newsletter sign-up', { newsletter: tags.map(function (g) { return g === '18983' ? 'Hungarian' : 'English'; }).join(' + ') });
+          thanks(); return;
+        }
+        msg.textContent = T.fail; stat('Newsletter sign-up failed');
         if (r && r.msg && window.console) console.warn('Mailchimp:', r.msg);
       });
     });
