@@ -1,2 +1,6 @@
 User-agent: *
-Disallow: /
+# as on Squarespace: author lists stay out of search engines
+Disallow: /hirek/szerzo-
+Disallow: /en/hirek/szerzo-
+
+Sitemap: https://if-these-streets.org/sitemap.xml
