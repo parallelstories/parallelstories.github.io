@@ -313,7 +313,12 @@
       if (kind === 'newsletter') {
         each('.newsletter-form-body, .newsletter-form-footnote, .its-lang, .its-msg', function (e) { e.style.display = 'none'; }, form);
         var st = form.querySelector('.form-submission-text');
-        if (st) { var sp = st.querySelector('p') || st; sp.textContent = T.thanks; st.classList.remove('hidden'); st.style.display = 'block'; } else { msg.style.display = ''; msg.textContent = T.thanks; }
+        if (st) {
+          var sp = st.querySelector('p') || st; sp.textContent = T.thanks; st.classList.remove('hidden'); st.style.display = 'block';
+          sp.style.transitionDelay = '0s'; reveal(sp);   // it waits, transparent, for the scroll-in fade: start that now
+          sp.setAttribute('role', 'status');
+          var r = sp.getBoundingClientRect(); if (r.top < 90 || r.bottom > window.innerHeight) sp.scrollIntoView({ block: 'center' });
+        } else { msg.style.display = ''; msg.textContent = T.thanks; }
       } else {
         var box = d.createElement('div'); box.className = 'form-submission-text its-done'; box.textContent = T.thanks;
         form.parentNode.replaceChild(box, form);
