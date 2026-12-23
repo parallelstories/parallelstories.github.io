@@ -4510,7 +4510,7 @@ return p}</script></meta></head>
 <script defer="True" src="assets/site.js"></script><script>(function(){
 /* Snow falls and piles up to about 70% of the screen, cracks, collapses in an avalanche, and starts again. */
 var c=document.createElement('canvas'),x=c.getContext('2d'),W=0,H=0,R=1,F=[],last=0,wind=0,T=0,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var WAIT=2.5,UP=43,CRACK=2,REST=4.5,phase=0,pt=0,first=1,K=0,base=[],goal=[],bump=[],D=[],slabs=[],bits=[],puffs=[],edge=[],x0=0,shake=0,small=0,soft=[],body=null,fog=document.createElement('canvas'),fx=fog.getContext('2d'),Z=5;
+var WAIT=2.5,UP=172,CRACK=2,REST=4.5,phase=0,pt=0,first=1,K=0,base=[],goal=[],bump=[],D=[],slabs=[],bits=[],puffs=[],edge=[],x0=0,shake=0,small=0,soft=[],body=null,fog=document.createElement('canvas'),fx=fog.getContext('2d'),Z=5;
 var sin=Math.sin,min=Math.min,max=Math.max,rnd=function(a,b){return a+Math.random()*(b-a)};
 c.id='its-snow';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
 function flake(top){var z=Math.random();return{x:Math.random()*W,y:top?-20:Math.random()*H,z:z,r:2.5+z*z*8,v:28+z*62,p:Math.random()*6.3,a:Math.random()*6.3,s:(Math.random()-.5)*.9}}
@@ -4559,7 +4559,7 @@ function next(n){phase=n;pt=0;first=0;shake=0;var i;
  if(n===0)plan();
  if(n===1){cut();puff(x0,-30,24,0,0,1.5)}
  if(n===2){var a=rnd(0,6),b=rnd(0,6),m=min(64,H*.075);for(i=0;i<K;i++){var u=i*8;base[i]=m*(.5+.28*Math.abs(sin(u/47+a))+.2*Math.abs(sin(u/21+b))+.18*sin(u/150+b));bump[i]=0;D[i]=0}}}
-function step(t){var d=min(.05,(t-last)/1000||0),i,j,q,s;last=t;T+=d;pt+=d*(phase===0?window.__snowPile||1:1);wind=sin(T/5.2)*16+sin(T/1.9)*6;
+function step(t){var real,d=min(.05,(t-last)/1000||0),i,j,q,s;real=min(1,(t-last)/1000||0);last=t;T+=d;pt+=phase===2?d:real*(phase===0?window.__snowPile||1:1);wind=sin(T/5.2)*16+sin(T/1.9)*6;
  x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,W,H);
  if(phase===0){var p=max(0,(pt-(first?WAIT:0))/UP);for(i=0;i<K;i++){var l=min(1,max(0,p*1.12-.12*(.5+.5*sin(i*8/max(60,W/11)+goal[0]))));bump[i]*=1-.5*d;D[i]=base[i]+(goal[i]-base[i])*l*(1.18-.18*l)+bump[i]}if(p>=1)next(1)}
  else if(phase===1){shake=pt<.35?0:min(1,(pt-.35)/1.4);if(Math.random()<shake*.5){q=rnd(0,W);bit(q,-at(D,q),rnd(2,6),rnd(-30,30),rnd(-60,0))}if(pt>CRACK)next(2)}
