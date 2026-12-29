@@ -110,8 +110,43 @@
     function go(dir) { return function (ev) { ev.preventDefault(); var p = c.page + dir; if (p < 0 || p > c.max) return; c.page = p; layout(c); }; }
     if (c.prev) { c.prev.addEventListener('click', go(-1)); c.prev.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') go(-1)(e); }); }
     if (c.next) { c.next.addEventListener('click', go(1)); c.next.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') go(1)(e); }); }
+    swipe(c);
     carousels.push(c);
   });
+  // the news can also be pulled sideways: with a finger, or with two fingers on a trackpad (Barna, Dec 29)
+  function swipe(c) {
+    var box = c.list.parentNode, x0 = null, y0, t0, dx = 0, on = false, dragged = false;
+    box.style.touchAction = 'pan-y pinch-zoom'; box.style.overscrollBehaviorX = 'contain';
+    function turn(dir) { var p = c.page + dir; if (p < 0 || p > c.max) return false; c.page = p; layout(c); return true; }
+    box.addEventListener('touchstart', function (e) {
+      dragged = false; if (e.touches.length !== 1) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dx = 0; on = false;
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (x0 === null) return;
+      dx = e.touches[0].clientX - x0; var dy = e.touches[0].clientY - y0;
+      if (!on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dy) >= Math.abs(dx)) { x0 = null; return; } on = dragged = true; c.list.style.transition = 'none'; }
+      var edge = (c.page === 0 && dx > 0) || (c.page >= c.max && dx < 0);
+      c.list.style.transform = 'translateX(calc(' + (-101 * c.page) + '% + ' + (edge ? dx / 4 : dx) + 'px))';
+    }, { passive: true });
+    function end(e) {
+      if (x0 === null || !on) { x0 = null; return; }
+      x0 = null; on = false; c.list.style.transition = '';
+      var far = Math.abs(dx) > box.clientWidth * 0.2 || (Math.abs(dx) > 30 && Date.now() - t0 < 300);
+      if (e.type === 'touchcancel' || !far || !turn(dx < 0 ? 1 : -1)) layout(c);
+    }
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+    box.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    var sum = 0, busy = false, quiet;
+    box.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      var can = e.deltaX > 0 ? c.page < c.max : c.page > 0;
+      if (busy || can) e.preventDefault();
+      clearTimeout(quiet); quiet = setTimeout(function () { sum = 0; busy = false; }, 160);
+      if (busy || !can) return;
+      sum += e.deltaX; if (Math.abs(sum) > 40) { busy = true; turn(sum > 0 ? 1 : -1); }
+    }, { passive: false });
+  }
   function layout(c) {
     var n = window.innerWidth < 480 ? 2 : c.per;
     var items = c.list.querySelectorAll('.summary-item');
